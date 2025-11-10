@@ -55,8 +55,6 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open http://localhost:8000
-
 ### 3. Optional Environment Variables
 - `ADMIN_APP_DATABASE_URL` defaults to `sqlite:///admin_app.db`. Point it to Postgres/MySQL to persist centrally.
 - `CALL_API_BASE` (if needed) can be set to override `http://localhost:5000`.
