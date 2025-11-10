@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Audit Log</h1>
+<table class="table">
+  <thead>
+    <tr>
+      <th>Time</th>
+      <th>Actor</th>
+      <th>Action</th>
+      <th>Target</th>
+      <th>Before</th>
+      <th>After</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for a in logs %}
+    <tr>
+      <td>{{ a.created_at }}</td>
+      <td>{{ a.actor }}</td>
+      <td>{{ a.action }}</td>
+      <td>{{ a.target_table }}:{{ a.target_id }}</td>
+      <td><pre style="white-space: pre-wrap">{{ a.before | tojson }}</pre></td>
+      <td><pre style="white-space: pre-wrap">{{ a.after | tojson }}</pre></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+{% endblock %}
+
+

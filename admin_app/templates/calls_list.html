@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Scheduled Calls</h1>
+<form method="get" class="filters">
+  <input type="text" name="q" placeholder="Search phone/reason" value="{{ q }}" />
+  <select name="status">
+    <option value="">All statuses</option>
+    {% for s in statuses %}
+      <option value="{{ s }}" {% if status==s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <select name="sort">
+    <option value="schedule_time" {% if sort=="schedule_time" %}selected{% endif %}>schedule_time</option>
+    <option value="created_at" {% if sort=="created_at" %}selected{% endif %}>created_at</option>
+    <option value="updated_at" {% if sort=="updated_at" %}selected{% endif %}>updated_at</option>
+    <option value="status" {% if sort=="status" %}selected{% endif %}>status</option>
+  </select>
+  <select name="order">
+    <option value="asc" {% if order=="asc" %}selected{% endif %}>asc</option>
+    <option value="desc" {% if order=="desc" %}selected{% endif %}>desc</option>
+  </select>
+  <button type="submit">Apply</button>
+</form>
+
+<form method="post" action="{{ url_for('bulk_actions') }}">
+  <div class="bulk-bar">
+    <select name="action">
+      <option value="bulk_cancel">Bulk Cancel</option>
+      <option value="bulk_retry">Bulk Retry</option>
+      <option value="bulk_trigger">Bulk Trigger</option>
+    </select>
+    <button type="submit">Run</button>
+  </div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th><input type="checkbox" onclick="document.querySelectorAll('.rowcheck').forEach(cb=>cb.checked=this.checked)"></th>
+        <th>ID</th>
+        <th>Phone</th>
+        <th>Schedule</th>
+        <th>Status</th>
+        <th>Retries</th>
+        <th>External</th>
+        <th>Reason</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for c in calls %}
+      <tr>
+        <td><input class="rowcheck" type="checkbox" name="ids" value="{{ c.id }}"></td>
+        <td>{{ c.id }}</td>
+        <td>{{ c.phone_number }}</td>
+        <td>{{ c.schedule_time }}</td>
+        <td>{{ c.status }}</td>
+        <td>{{ c.retry_count }}/{{ c.max_retries }}</td>
+        <td>{{ c.external_call_id or "" }} {{ c.external_last_status or "" }}</td>
+        <td>{{ c.reason or "" }}</td>
+        <td class="actions">
+          <a href="{{ url_for('edit_call', call_id=c.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('cancel_call', call_id=c.id) }}" style="display:inline">
+            <input type="hidden" name="reason" value="Canceled from list">
+            <button type="submit">Cancel</button>
+          </form>
+          <form method="post" action="{{ url_for('trigger_call', call_id=c.id) }}" style="display:inline">
+            <button type="submit">Trigger</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</form>
+
+<div class="pagination">
+  {% set pages = (total // page_size) + (1 if (total % page_size)>0 else 0) %}
+  <span>Total: {{ total }}</span>
+  <div>
+    {% for p in range(1, pages+1) %}
+      {% if p == page %}
+        <strong>{{ p }}</strong>
+      {% else %}
+        <a href="{{ url_for('list_calls', q=q, status=status, sort=sort, order=order, page=p, page_size=page_size) }}">{{ p }}</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
+
+

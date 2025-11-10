@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Call Scheduler Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <nav class="nav">
+      <a href="{{ url_for('list_calls') }}">Calls</a>
+      <a href="{{ url_for('new_call') }}">New</a>
+      <a href="{{ url_for('config') }}">Config</a>
+      <a href="{{ url_for('audit') }}">Audit</a>
+    </nav>
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>
+
+

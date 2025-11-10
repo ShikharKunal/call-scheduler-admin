@@ -1,0 +1,7 @@
+# Local admin DB and venv
+admin_app.db
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+

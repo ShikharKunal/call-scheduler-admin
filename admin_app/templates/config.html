@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Configuration</h1>
+<form method="post" class="form">
+  <label>Per-minute limit</label>
+  <input type="number" name="per_minute_limit" value="{{ cfg.per_minute_limit }}" />
+
+  <label>Per-hour limit</label>
+  <input type="number" name="per_hour_limit" value="{{ cfg.per_hour_limit }}" />
+
+  <label>Min retry delay (seconds)</label>
+  <input type="number" name="min_retry_delay_seconds" value="{{ cfg.min_retry_delay_seconds }}" />
+
+  <label>Retry window (minutes)</label>
+  <input type="number" name="retry_window_minutes" value="{{ cfg.retry_window_minutes }}" />
+
+  <label>Retry allowed start hour (0-23)</label>
+  <input type="number" min="0" max="23" name="retry_allowed_start_hour" value="{{ cfg.retry_allowed_start_hour }}" />
+
+  <label>Retry allowed end hour (0-23)</label>
+  <input type="number" min="0" max="23" name="retry_allowed_end_hour" value="{{ cfg.retry_allowed_end_hour }}" />
+
+  <label>Downstream poll interval (seconds)</label>
+  <input type="number" name="poll_interval_seconds" value="{{ cfg.poll_interval_seconds }}" />
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+  </div>
+{% endblock %}
+
+

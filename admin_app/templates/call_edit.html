@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ "Edit Call" if call else "New Call" }}</h1>
+{% if errors %}
+  <div class="alert">
+    {% for e in errors %}
+      <div>{{ e }}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+<form method="post" class="form">
+  <label>Phone Number</label>
+  <input type="text" name="phone_number" value="{{ form.get('phone_number') if form else (call.phone_number if call else '') }}" required />
+
+  <label>Schedule Date</label>
+  <input id="schedule_date" type="date" />
+  <label>Schedule Time</label>
+  <input id="schedule_clock" type="time" step="60" />
+  <input id="schedule_time" type="hidden" name="schedule_time" value="{% if form %}{{ form.get('schedule_time') }}{% elif call %}{{ call.schedule_time.isoformat()[:16] }}{% else %}{% endif %}" />
+
+  <label>Metadata (JSON)</label>
+  <textarea name="metadata" rows="5">{{ form.get('metadata') if form else (call.metadata_json | tojson if call and call.metadata_json else '{}') }}</textarea>
+
+  <div class="form-actions">
+    <button type="submit">Save</button>
+    <a href="{{ url_for('list_calls') }}">Cancel</a>
+  </div>
+</form>
+
+<script>
+(function () {
+  const hidden = document.getElementById('schedule_time');
+  const dateEl = document.getElementById('schedule_date');
+  const timeEl = document.getElementById('schedule_clock');
+
+  function setDefaultsIfEmpty() {
+    const now = new Date();
+    now.setSeconds(0, 0);
+    const tzAdjusted = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    const iso = tzAdjusted.toISOString().slice(0, 16); // YYYY-MM-DDTHH:MM
+    const [d, t] = iso.split('T');
+    if (!hidden.value) hidden.value = iso;
+    if (!dateEl.value) dateEl.value = d;
+    if (!timeEl.value) timeEl.value = t;
+  }
+
+  function hydrateFromHidden() {
+    if (!hidden.value) return;
+    const parts = hidden.value.split('T');
+    if (parts.length === 2) {
+      if (!dateEl.value) dateEl.value = parts[0];
+      if (!timeEl.value) timeEl.value = parts[1].slice(0,5);
+    }
+  }
+
+  function updateHidden() {
+    if (dateEl.value && timeEl.value) {
+      const isoLocal = dateEl.value + 'T' + timeEl.value;
+      hidden.value = isoLocal;
+    }
+  }
+
+  setDefaultsIfEmpty();
+  hydrateFromHidden();
+  dateEl.addEventListener('change', updateHidden);
+  timeEl.addEventListener('change', updateHidden);
+})();
+</script>
+{% endblock %}
+
+
